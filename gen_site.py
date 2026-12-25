@@ -38,7 +38,7 @@ PLACEHOLDER_PHONE_TEL = "tel:+448000000000"
 # FormSubmit.co needs no account signup — the first submission sends a
 # one-time confirmation link to this inbox, after which it forwards every
 # submission there automatically. Change this if the destination inbox changes.
-LEAD_EMAIL = "newhavenhotelcra@gmail.com"
+LEAD_EMAIL = "septicquotefinder@gmail.com"
 FORM_ACTION = f"https://formsubmit.co/{LEAD_EMAIL}"
 
 OUT_DIR = "docs"  # GitHub Pages serves straight from a /docs folder on main

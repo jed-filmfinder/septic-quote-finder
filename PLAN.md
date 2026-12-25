@@ -10,7 +10,7 @@ The site is a referral service: homeowners off mains drainage in 13 Norfolk/Suff
 
 ## What's left for you to do (in order of urgency)
 
-1. **Check your email (newhavenhotelcra@gmail.com) and click "Activate Form."** FormSubmit sent this the moment I tested the form. Until you click it, submitted leads go nowhere. Five seconds, no password needed.
+1. **Check septicquotefinder@gmail.com and click "Activate Form."** FormSubmit sends this the moment the form is first submitted. Until you click it, submitted leads go nowhere. Five seconds, no password needed.
 2. **Call the three contractors below and ask if they'd pay for leads.** This is the step that tells you whether the whole plan is worth more of your time, so do it before anything else. Ask roughly: "I run a website that gets enquiries for septic tank emptying around [town]. Would you want first refusal on those, and what would a lead be worth to you?"
    - euroloo: operates across Norfolk, Suffolk, Lincolnshire
    - A.M Waste Management Ltd: based in King's Lynn
