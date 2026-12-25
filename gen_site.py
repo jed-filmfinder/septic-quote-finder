@@ -159,6 +159,7 @@ def lead_form(context_label: str) -> str:
     <input type="hidden" name="_subject" value="New quote request: {context_label}">
     <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_captcha" value="false">
+    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
     <label for="name-{id_slug}">Name</label>
     <input id="name-{id_slug}" name="name" type="text" required>
 
@@ -170,6 +171,11 @@ def lead_form(context_label: str) -> str:
 
     <label for="details-{id_slug}">Anything we should know? (optional)</label>
     <textarea id="details-{id_slug}" name="details" placeholder="e.g. 2-bed house, tank hasn't been emptied in 3 years"></textarea>
+
+    <label class="consent-label" for="consent-{id_slug}">
+      <input id="consent-{id_slug}" name="consent" type="checkbox" required>
+      I agree to my details being passed to a contractor so they can contact me about this quote. See our <a href="{"../" if context_label != "homepage" else ""}privacy.html" target="_blank" rel="noopener">privacy policy</a>.
+    </label>
 
     <input type="hidden" name="source_page" value="{context_label}">
     <button type="submit">Send quote request</button>
@@ -191,6 +197,7 @@ def footer(root_prefix: str = "") -> str:
     {phone_line}
     <p>Contact: <a href="mailto:{LEAD_EMAIL}">{LEAD_EMAIL}</a></p>
     <p>Guides: {guide_links}</p>
+    <p><a href="{root_prefix}privacy.html">Privacy policy</a></p>
   </div>
 </footer>
 </body>
@@ -758,6 +765,48 @@ Sitemap: {SITE_DOMAIN_PLACEHOLDER}/sitemap.xml
         f.write(indexnow_key)
 
 
+def build_privacy_page():
+    body = f"""
+{TOP_BAR}
+{header("")}
+<section class="hero">
+  <div class="container" style="display:block;">
+    <h1>Privacy policy</h1>
+    <p class="lead">What happens to the details you send us, in plain terms.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="container" style="display:block;max-width:720px;">
+    <h2>What we collect</h2>
+    <p>When you request a quote, we collect your name, phone number, postcode and anything you choose to add about the job. That's all we ask for.</p>
+
+    <h2>What we do with it</h2>
+    <p>We pass your details to one licensed contractor who covers your area, so they can call you back with a quote. We don't sell your details to anyone else, and we don't use them for marketing. {BUSINESS_NAME} does not carry out septic tank or cesspit work itself; the contractor you're matched with does.</p>
+
+    <h2>How long we keep it</h2>
+    <p>We keep a copy of submitted enquiries for up to 12 months, mainly so we can check a contractor actually followed up. After that it's deleted.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask us what we hold about you, ask us to delete it, or ask us which contractor your details were passed to, at any time. Email <a href="mailto:{LEAD_EMAIL}">{LEAD_EMAIL}</a> and we'll sort it within a few days.</p>
+
+    <h2>Who to contact</h2>
+    <p>Any question about this policy: <a href="mailto:{LEAD_EMAIL}">{LEAD_EMAIL}</a>.</p>
+  </div>
+</section>
+{footer()}
+"""
+    html = HEAD.format(
+        title=f"Privacy policy | {BUSINESS_NAME}",
+        description=f"How {BUSINESS_NAME} handles the details you submit when requesting a septic tank or cesspit emptying quote.",
+        canonical=f"{SITE_DOMAIN_PLACEHOLDER}/privacy.html",
+        css_path="",
+        schema="",
+    ) + body
+    with open(os.path.join(OUT_DIR, "privacy.html"), "w") as f:
+        f.write(html)
+
+
 def main():
     os.makedirs(os.path.join(OUT_DIR, "towns"), exist_ok=True)
     os.makedirs(os.path.join(OUT_DIR, "guides"), exist_ok=True)
@@ -770,6 +819,7 @@ def main():
         build_town_page(town)
     for guide in GUIDES:
         build_guide_page(guide)
+    build_privacy_page()
     build_seo_files()
     print(f"Built index.html + styles.css + {len(TOWNS)} town pages + {len(GUIDES)} guides + "
           f"robots.txt/sitemap.xml/llms.txt in {OUT_DIR}/")

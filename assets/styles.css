@@ -216,6 +216,17 @@ section.band .step p { color: #C7D4CE; }
   background: #fff;
 }
 .lead-form textarea { resize: vertical; min-height: 68px; }
+.lead-form .consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  font-family: 'Source Serif 4', serif;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.lead-form .consent-label input[type="checkbox"] { width: auto; margin-top: 3px; flex-shrink: 0; }
 .lead-form button {
   margin-top: 18px;
   width: 100%;
