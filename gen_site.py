@@ -22,6 +22,7 @@ crawl and cite the site properly.
 
 import os
 import shutil
+import uuid
 from datetime import date
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -178,14 +179,18 @@ def lead_form(context_label: str) -> str:
 """
 
 
-def footer() -> str:
+def footer(root_prefix: str = "") -> str:
     phone_line = f"<p>Call {PLACEHOLDER_PHONE_DISPLAY}</p>" if SHOW_PHONE else ""
+    guide_links = "".join(
+        f'<a href="{root_prefix}guides/{g["slug"]}.html">{g["title"]}</a>' for g in GUIDES
+    )
     return f"""
 <footer>
   <div class="container">
     <p><strong>{BUSINESS_NAME}</strong> helps homeowners and businesses off mains drainage across Norfolk, Suffolk and Lincolnshire find a licensed septic tank or cesspit emptying contractor. We don't carry out the work ourselves. Every enquiry goes to a vetted local contractor.</p>
     {phone_line}
     <p>Contact: <a href="mailto:{LEAD_EMAIL}">{LEAD_EMAIL}</a></p>
+    <p>Guides: {guide_links}</p>
   </div>
 </footer>
 </body>
@@ -331,6 +336,14 @@ def build_index():
   </div>
 </section>
 
+<section>
+  <div class="container">
+    <h2>Guides</h2>
+    <p class="section-intro">Worth a read if you're not sure whether, or how urgently, you need emptying.</p>
+    <div class="town-list">{"".join(f'<a href="guides/{g["slug"]}.html">{g["title"]}</a>' for g in GUIDES)}</div>
+  </div>
+</section>
+
 <section id="quote">
   <div class="container split">
     <div>
@@ -391,7 +404,7 @@ def build_town_page(town):
     <div class="town-list">{other_links}<a href="../index.html">See all areas</a></div>
   </div>
 </section>
-{footer()}
+{footer("../")}
 """
     html = HEAD.format(
         title=f"Septic Tank Emptying Quotes in {town['name']} | {BUSINESS_NAME}",
@@ -405,10 +418,182 @@ def build_town_page(town):
         f.write(html)
 
 
-def build_seo_files():
-    urls = [f"{SITE_DOMAIN_PLACEHOLDER}/"] + [
+GUIDES = [
+    {
+        "slug": "how-often-does-a-septic-tank-need-emptying",
+        "title": "How often does a septic tank need emptying?",
+        "description": "A plain-English guide to how often septic tanks and cesspits need emptying, "
+                        "and what makes the timing different for different households.",
+        "sections": [
+            ("The short answer", [
+                "Most households empty a septic tank every one to three years. A cesspit, which "
+                "has no outlet and simply collects everything, fills much faster and often needs "
+                "emptying every few months. Neither figure is exact. It depends on tank size, "
+                "how many people live in the property, and how much water goes down the drain "
+                "day to day.",
+            ]),
+            ("What actually changes the timing", [
+                "A big family uses more water than a couple, so their tank fills faster even with "
+                "an identically sized tank. A holiday let or a property with guests coming and "
+                "going regularly behaves more like a busy household than its usual occupancy "
+                "suggests. Older tanks, or ones that were undersized when installed, also need "
+                "attention more often.",
+                "Washing machines and dishwashers that aren't water-efficient add to the load. So "
+                "does anything flushed that shouldn't be, wet wipes being the most common culprit, "
+                "since they don't break down and can fill a tank's solid layer faster than expected.",
+            ]),
+            ("If you don't know when it was last done", [
+                "It happens more often than you'd think, especially with a property bought from "
+                "someone else who didn't keep records. The safest move is to get it checked rather "
+                "than guess. A contractor can usually tell from the tank's fill level whether it's "
+                "overdue, and it costs nothing to ask when you request a quote.",
+            ]),
+        ],
+    },
+    {
+        "slug": "signs-your-septic-tank-needs-emptying",
+        "title": "Signs your septic tank needs emptying",
+        "description": "The warning signs that a septic tank or cesspit is overdue for emptying, "
+                        "and which ones mean it's worth calling someone out straight away.",
+        "sections": [
+            ("Slow or gurgling drains", [
+                "If water is draining slower than usual throughout the house, not just in one sink, "
+                "that's often the first sign. A gurgling sound from the toilet or an unusual smell "
+                "coming back up a drain points the same way.",
+            ]),
+            ("Smell near the tank or soakaway", [
+                "A persistent bad smell in the garden near where the tank or drainage field sits, "
+                "especially after rain, usually means the tank is fuller than it should be. Patches "
+                "of unusually green or soggy grass over the drainage area are a similar signal.",
+            ]),
+            ("Sewage backing up", [
+                "This is the one that needs sorting straight away rather than waiting for a routine "
+                "slot. If waste is coming back up through a drain, toilet, or the tank itself is "
+                "visibly overflowing, say so clearly when you get in touch. Most contractors treat "
+                "this as urgent rather than making you wait in a normal queue.",
+            ]),
+            ("None of these, but it's been years", [
+                "Plenty of tanks get emptied before anything goes visibly wrong, which is the better "
+                "way round. If it's simply been a long time since anyone checked, that's reason "
+                "enough to get a quote rather than wait for a problem to force the issue.",
+            ]),
+        ],
+    },
+    {
+        "slug": "septic-tank-vs-cesspit",
+        "title": "Septic tank vs cesspit: what's the difference?",
+        "description": "The practical difference between a septic tank and a cesspit, "
+                        "and why it changes how often each one needs emptying.",
+        "sections": [
+            ("The basic difference", [
+                "A septic tank treats wastewater, settling out solids and letting the liquid drain "
+                "away into the ground through a soakaway. A cesspit (sometimes called a cesspool) "
+                "has no outlet at all. Everything that goes in stays in until it's pumped out.",
+            ]),
+            ("Why it matters for emptying", [
+                "Because a cesspit holds everything rather than treating and releasing it, it fills "
+                "far faster than a septic tank of a similar size, often needing emptying every few "
+                "months rather than every year or more. If you're not sure which one your property "
+                "has, that's worth finding out before you guess at how often it needs attention.",
+            ]),
+            ("How to tell which one you've got", [
+                "Older rural properties, particularly ones without much garden space for a drainage "
+                "field, are more likely to have a cesspit. If emptying seems to be needed unusually "
+                "often for the tank's apparent size, that's often the reason. A contractor can "
+                "confirm which you have when they come to quote, and it's a reasonable thing to ask "
+                "about upfront.",
+            ]),
+        ],
+    },
+]
+
+
+def guide_schema(guide) -> str:
+    return f"""<script type="application/ld+json">
+{{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "{guide['title']}",
+  "description": "{guide['description']}"
+}}
+</script>"""
+
+
+def build_guide_page(guide):
+    body_html = "".join(
+        f'<h2>{heading}</h2>' + "".join(f'<p>{p}</p>' for p in paragraphs)
+        for heading, paragraphs in guide["sections"]
+    )
+    body = f"""
+{TOP_BAR}
+{header("../")}
+<section class="hero">
+  <div class="container" style="display:block;">
+    <h1>{guide['title']}</h1>
+    <p class="lead">{guide['description']}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="container split">
+    <div>
+      {body_html}
+    </div>
+    {lead_form("guide: " + guide['slug'])}
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>More guides</h2>
+    <div class="town-list">{"".join(f'<a href="{g["slug"]}.html">{g["title"]}</a>' for g in GUIDES if g["slug"] != guide["slug"])}<a href="../index.html">Get a quote</a></div>
+  </div>
+</section>
+{footer("../")}
+"""
+    html = HEAD.format(
+        title=f"{guide['title']} | {BUSINESS_NAME}",
+        description=guide["description"],
+        canonical=f"{SITE_DOMAIN_PLACEHOLDER}/guides/{guide['slug']}.html",
+        css_path="../",
+        schema=guide_schema(guide),
+    ) + body
+    with open(os.path.join(OUT_DIR, "guides", f"{guide['slug']}.html"), "w") as f:
+        f.write(html)
+
+
+INDEXNOW_KEY_FILE = os.path.join(SCRIPT_DIR, "data", "indexnow_key.txt")
+
+
+def get_or_create_indexnow_key() -> str:
+    """
+    IndexNow (used by Bing, Yandex, Seznam, Naver) needs a key hosted as a
+    plain-text file at the site root matching the key used in submissions.
+    No account needed, just this file plus a one-off HTTP POST (see
+    submit_indexnow.py). The key is generated once and reused on every
+    regenerate, since changing it would break any search engine that
+    already validated the previous one.
+    """
+    if os.path.exists(INDEXNOW_KEY_FILE):
+        with open(INDEXNOW_KEY_FILE) as f:
+            return f.read().strip()
+    key = uuid.uuid4().hex
+    os.makedirs(os.path.dirname(INDEXNOW_KEY_FILE), exist_ok=True)
+    with open(INDEXNOW_KEY_FILE, "w") as f:
+        f.write(key)
+    return key
+
+
+def get_all_urls() -> list:
+    return [f"{SITE_DOMAIN_PLACEHOLDER}/"] + [
         f"{SITE_DOMAIN_PLACEHOLDER}/towns/{t['slug']}.html" for t in TOWNS
+    ] + [
+        f"{SITE_DOMAIN_PLACEHOLDER}/guides/{g['slug']}.html" for g in GUIDES
     ]
+
+
+def build_seo_files():
+    urls = get_all_urls()
     today = date.today().isoformat()
     sitemap_entries = "\n".join(
         f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in urls
@@ -463,12 +648,23 @@ Sitemap: {SITE_DOMAIN_PLACEHOLDER}/sitemap.xml
             f"- [{t['name']}, {t['county']}]({SITE_DOMAIN_PLACEHOLDER}/towns/{t['slug']}.html): "
             f"septic tank emptying quotes for {t['name']} and surrounding villages"
         )
+    llms_lines.append("")
+    llms_lines.append("## Guides")
+    for g in GUIDES:
+        llms_lines.append(
+            f"- [{g['title']}]({SITE_DOMAIN_PLACEHOLDER}/guides/{g['slug']}.html): {g['description']}"
+        )
     with open(os.path.join(OUT_DIR, "llms.txt"), "w") as f:
         f.write("\n".join(llms_lines) + "\n")
+
+    indexnow_key = get_or_create_indexnow_key()
+    with open(os.path.join(OUT_DIR, f"{indexnow_key}.txt"), "w") as f:
+        f.write(indexnow_key)
 
 
 def main():
     os.makedirs(os.path.join(OUT_DIR, "towns"), exist_ok=True)
+    os.makedirs(os.path.join(OUT_DIR, "guides"), exist_ok=True)
     shutil.copy(os.path.join(SCRIPT_DIR, "assets", "styles.css"),
                 os.path.join(OUT_DIR, "styles.css"))
     with open(os.path.join(OUT_DIR, "CNAME"), "w") as f:
@@ -476,8 +672,10 @@ def main():
     build_index()
     for town in TOWNS:
         build_town_page(town)
+    for guide in GUIDES:
+        build_guide_page(guide)
     build_seo_files()
-    print(f"Built index.html + styles.css + {len(TOWNS)} town pages + "
+    print(f"Built index.html + styles.css + {len(TOWNS)} town pages + {len(GUIDES)} guides + "
           f"robots.txt/sitemap.xml/llms.txt in {OUT_DIR}/")
 
 
