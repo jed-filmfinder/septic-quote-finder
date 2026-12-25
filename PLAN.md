@@ -2,9 +2,9 @@
 
 ## Live right now
 
-- **Site:** https://jed-filmfinder.github.io/septic-quote-finder/
+- **Site:** https://septicquotefinder.co.uk/
 - **Code:** https://github.com/jed-filmfinder/septic-quote-finder
-- **Cost so far:** £0. Free hosting (GitHub Pages), free lead form backend (FormSubmit), free fonts, no domain bought yet.
+- **Cost so far:** £6.99 (domain, 1 year). Everything else is free: hosting (GitHub Pages), lead form backend (FormSubmit), fonts.
 
 The site is a referral service: homeowners off mains drainage in 13 Norfolk/Suffolk/Lincolnshire towns fill in a form, and that enquiry gets forwarded to a real licensed contractor who does the actual work. The site doesn't do the septic tank emptying itself, and doesn't claim to.
 
@@ -15,10 +15,12 @@ The site is a referral service: homeowners off mains drainage in 13 Norfolk/Suff
    - euroloo: operates across Norfolk, Suffolk, Lincolnshire
    - A.M Waste Management Ltd: based in King's Lynn
    - Bates Environmental Ltd: based near Spalding, Lincolnshire
-3. **Decide on a domain name and buy it yourself** (I can't, since it needs a payment card). Something like `septicquotefinder.co.uk`, around £8-10/year from any UK registrar (123-reg, Namecheap, GoDaddy). Not urgent. The free github.io address works fine for now, including for search ranking.
-4. **Tell me once you've bought a domain** and I'll point the DNS at the site so it serves from your own address instead of github.io.
-5. **Get a tracked phone number once you're getting real enquiries** (not before). Then tell me and I'll switch the site to show it.
-6. **Submit the site to Google Search Console** once you're ready to actively start driving traffic. I can walk you through this; it's free and just needs your Google login, which you'd do yourself.
+3. **Add two DNS records in GoDaddy** so `septicquotefinder.co.uk` actually points at the site (domain is bought, but DNS is separate and only you can do it from your GoDaddy account). In GoDaddy's DNS management for the domain, add:
+   - Four **A** records, host `@`, pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - One **CNAME** record, host `www`, pointing to `jed-filmfinder.github.io`
+   Takes a few minutes to add, up to a few hours to take effect. Once it's live, the site works at the real domain instead of the github.io address.
+4. **Get a tracked phone number once you're getting real enquiries** (not before). Then tell me and I'll switch the site to show it.
+5. **Submit the site to Google Search Console** once you're ready to actively start driving traffic. I can walk you through this; it's free and just needs your Google login, which you'd do yourself.
 
 ## Business questions I asked myself about this, honestly
 

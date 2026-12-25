@@ -27,7 +27,8 @@ from datetime import date
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 BUSINESS_NAME = "Septic Quote Finder"
-SITE_DOMAIN_PLACEHOLDER = "https://jed-filmfinder.github.io/septic-quote-finder"  # update once a real domain is bought
+SITE_DOMAIN_PLACEHOLDER = "https://septicquotefinder.co.uk"
+CUSTOM_DOMAIN = "septicquotefinder.co.uk"  # written to docs/CNAME for GitHub Pages
 
 # Set to a real number once you have one (e.g. a VoIP/call-tracking number),
 # then flip SHOW_PHONE to True and regenerate.
@@ -470,6 +471,8 @@ def main():
     os.makedirs(os.path.join(OUT_DIR, "towns"), exist_ok=True)
     shutil.copy(os.path.join(SCRIPT_DIR, "assets", "styles.css"),
                 os.path.join(OUT_DIR, "styles.css"))
+    with open(os.path.join(OUT_DIR, "CNAME"), "w") as f:
+        f.write(CUSTOM_DOMAIN + "\n")
     build_index()
     for town in TOWNS:
         build_town_page(town)

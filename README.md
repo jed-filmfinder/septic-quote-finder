@@ -2,7 +2,7 @@
 
 **→ See [PLAN.md](PLAN.md) for the actual business built from this: a live
 septic tank emptying lead-gen site at
-https://jed-filmfinder.github.io/septic-quote-finder/, the monetization
+https://septicquotefinder.co.uk/, the monetization
 plan, and next steps.** Everything below is the research tool used to
 find that niche.
 
