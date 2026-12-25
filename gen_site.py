@@ -181,7 +181,7 @@ def lead_form(context_label: str) -> str:
 
 def footer(root_prefix: str = "") -> str:
     phone_line = f"<p>Call {PLACEHOLDER_PHONE_DISPLAY}</p>" if SHOW_PHONE else ""
-    guide_links = "".join(
+    guide_links = " &middot; ".join(
         f'<a href="{root_prefix}guides/{g["slug"]}.html">{g["title"]}</a>' for g in GUIDES
     )
     return f"""
