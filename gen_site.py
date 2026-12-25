@@ -294,6 +294,49 @@ def reasons_html() -> str:
     return f'<div class="reasons">{items}</div>'
 
 
+def organization_schema() -> str:
+    return f"""<script type="application/ld+json">
+{{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "{BUSINESS_NAME}",
+  "url": "{SITE_DOMAIN_PLACEHOLDER}/",
+  "email": "{LEAD_EMAIL}",
+  "areaServed": ["Norfolk", "Suffolk", "Lincolnshire"],
+  "description": "Free referral service matching homeowners and businesses off mains drainage with licensed, insured septic tank and cesspit emptying contractors across Norfolk, Suffolk and Lincolnshire."
+}}
+</script>
+<script type="application/ld+json">
+{{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "{BUSINESS_NAME}",
+  "url": "{SITE_DOMAIN_PLACEHOLDER}/"
+}}
+</script>"""
+
+
+def breadcrumb_schema(items: list) -> str:
+    # items: list of (name, url) tuples, in order from home to current page
+    list_items = ",\n".join(
+        f'''    {{
+      "@type": "ListItem",
+      "position": {i + 1},
+      "name": "{name}",
+      "item": "{url}"
+    }}''' for i, (name, url) in enumerate(items)
+    )
+    return f"""<script type="application/ld+json">
+{{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+{list_items}
+  ]
+}}
+</script>"""
+
+
 def build_index():
     town_links = "".join(
         f'<a href="towns/{t["slug"]}.html">{t["name"]}, {t["county"]}</a>' for t in TOWNS
@@ -336,7 +379,7 @@ def build_index():
   </div>
 </section>
 
-<section>
+<section id="guides">
   <div class="container">
     <h2>Guides</h2>
     <p class="section-intro">Worth a read if you're not sure whether, or how urgently, you need emptying.</p>
@@ -360,7 +403,7 @@ def build_index():
         description="Get matched with a licensed septic tank and cesspit emptying contractor across Norfolk, Suffolk and Lincolnshire. Free quotes, no obligation.",
         canonical=f"{SITE_DOMAIN_PLACEHOLDER}/",
         css_path="",
-        schema="",
+        schema=organization_schema(),
     ) + body
     with open(os.path.join(OUT_DIR, "index.html"), "w") as f:
         f.write(html)
@@ -373,6 +416,7 @@ def build_town_page(town):
     body = f"""
 {TOP_BAR}
 {header("../")}
+<nav class="breadcrumb container" aria-label="Breadcrumb"><a href="../index.html">Home</a> / {town['name']}</nav>
 <section class="hero">
   <div class="container">
     <div>
@@ -412,13 +456,53 @@ def build_town_page(town):
                      f"from licensed, insured local contractors.",
         canonical=f"{SITE_DOMAIN_PLACEHOLDER}/towns/{town['slug']}.html",
         css_path="../",
-        schema=service_schema(town) + "\n" + faq_schema(town["name"]),
+        schema=service_schema(town) + "\n" + faq_schema(town["name"]) + "\n" + breadcrumb_schema([
+            ("Home", f"{SITE_DOMAIN_PLACEHOLDER}/"),
+            (f"{town['name']}, {town['county']}", f"{SITE_DOMAIN_PLACEHOLDER}/towns/{town['slug']}.html"),
+        ]),
     ) + body
     with open(os.path.join(OUT_DIR, "towns", f"{town['slug']}.html"), "w") as f:
         f.write(html)
 
 
 GUIDES = [
+    {
+        "slug": "how-much-does-septic-tank-emptying-cost",
+        "title": "How much does septic tank emptying cost in the UK?",
+        "description": "What septic tank and cesspit emptying actually costs in the UK, what makes "
+                        "the price go up or down, and how to avoid paying more than you need to.",
+        "sections": [
+            ("What you're actually paying for", [
+                "The price mainly comes down to two things: how much needs pumping out, and how "
+                "easy the tank is to get a tanker close to. A straightforward tank with good "
+                "vehicle access costs less to empty than one tucked behind a building or down a "
+                "narrow track, because the contractor needs more hose, more time, or a smaller "
+                "specialist vehicle.",
+                "Tank size matters too. A cesspit holding everything with no outlet generally costs "
+                "more per visit than a septic tank of the same size, simply because a cesspit's "
+                "contents are more concentrated and the visit itself usually needs emptying in full "
+                "rather than a partial pump-out.",
+            ]),
+            ("Why quotes vary between contractors", [
+                "Distance from the contractor's base affects price, which is one reason a contractor "
+                "already working near you tends to quote more competitively than one driving a long "
+                "way out. Time of year plays a part as well. Many contractors are busier in the "
+                "run-up to Christmas and over summer when more people check on things before guests "
+                "arrive, so booking ahead of a known busy period usually gets a better rate than "
+                "calling when a tank is already overflowing.",
+            ]),
+            ("How to make sure you're not overpaying", [
+                "Get the price confirmed before anyone turns up, in writing where possible, so "
+                "there's nothing to negotiate on the day. A contractor who won't give a figure until "
+                "they've seen the tank in person is being reasonable if access is genuinely "
+                "unclear, but one who refuses to even estimate a range is worth being cautious about.",
+                "Asking a couple of local contractors for a price, rather than booking the first "
+                "number you find, is the simplest way to tell a fair quote from an inflated one. "
+                "That's the whole point of comparing quotes rather than ringing round yourself one "
+                "at a time.",
+            ]),
+        ],
+    },
     {
         "slug": "how-often-does-a-septic-tank-need-emptying",
         "title": "How often does a septic tank need emptying?",
@@ -527,6 +611,7 @@ def build_guide_page(guide):
     body = f"""
 {TOP_BAR}
 {header("../")}
+<nav class="breadcrumb container" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#guides">Guides</a> / {guide['title']}</nav>
 <section class="hero">
   <div class="container" style="display:block;">
     <h1>{guide['title']}</h1>
@@ -549,6 +634,14 @@ def build_guide_page(guide):
     <div class="town-list">{"".join(f'<a href="{g["slug"]}.html">{g["title"]}</a>' for g in GUIDES if g["slug"] != guide["slug"])}<a href="../index.html#quote">Get a quote</a></div>
   </div>
 </section>
+
+<section class="band">
+  <div class="container">
+    <h2>Areas we cover</h2>
+    <p class="section-intro">A dedicated page for each town, with quotes from a contractor already working nearby.</p>
+    <div class="town-list">{"".join(f'<a href="../towns/{t["slug"]}.html">{t["name"]}, {t["county"]}</a>' for t in TOWNS)}</div>
+  </div>
+</section>
 {footer("../")}
 """
     html = HEAD.format(
@@ -556,7 +649,10 @@ def build_guide_page(guide):
         description=guide["description"],
         canonical=f"{SITE_DOMAIN_PLACEHOLDER}/guides/{guide['slug']}.html",
         css_path="../",
-        schema=guide_schema(guide),
+        schema=guide_schema(guide) + "\n" + breadcrumb_schema([
+            ("Home", f"{SITE_DOMAIN_PLACEHOLDER}/"),
+            (guide["title"], f"{SITE_DOMAIN_PLACEHOLDER}/guides/{guide['slug']}.html"),
+        ]),
     ) + body
     with open(os.path.join(OUT_DIR, "guides", f"{guide['slug']}.html"), "w") as f:
         f.write(html)
