@@ -8,6 +8,10 @@
 
 The site is a referral service: homeowners off mains drainage in 13 Norfolk/Suffolk/Lincolnshire towns fill in a form, and that enquiry gets forwarded to a real licensed contractor who does the actual work. The site doesn't do the septic tank emptying itself, and doesn't claim to.
 
+Also live: 3 informational guide pages (how often tanks need emptying, warning signs, septic tank vs cesspit), and IndexNow support, which already pinged Bing, Yandex, Seznam and Naver with every page on the site so they don't have to wait to discover it by normal crawling.
+
+**HTTPS note:** the custom domain is pointed correctly and serving over plain HTTP, but GitHub's certificate for it is still provisioning as of this write-up. Usually finishes within a few hours, sometimes up to 24. Nothing to do but wait; I'll switch IndexNow's key location from `http://` to `https://` once it's ready.
+
 ## What's left for you to do (in order of urgency)
 
 1. **Check septicquotefinder@gmail.com and click "Activate Form."** FormSubmit sends this the moment the form is first submitted. Until you click it, submitted leads go nowhere. Five seconds, no password needed.
