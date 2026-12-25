@@ -107,7 +107,11 @@ header.site .container { display: flex; justify-content: space-between; align-it
 /* ---------- sections ---------- */
 section { padding: 52px 0; }
 section.band { background: var(--teal); color: var(--paper-light); }
-section.band h2 { color: var(--paper-light); }
+section.band h2, section.band h3 { color: var(--paper-light); }
+/* General rule, not component-specific: any plain paragraph text inside a
+   dark band must use the light muted tone, not the default --muted (which
+   is tuned for the light paper background and fails contrast on dark). */
+section.band p { color: #C7D4CE; }
 section.band .section-intro { color: #C7D4CE; }
 h2 {
   font-size: 25px;

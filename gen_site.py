@@ -384,7 +384,7 @@ def build_town_page(town):
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="quote">
   <div class="container split">
     <div>
       <h2>If you're off mains drainage near {town['name']}</h2>
@@ -534,7 +534,7 @@ def build_guide_page(guide):
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="quote">
   <div class="container split">
     <div>
       {body_html}
@@ -546,7 +546,7 @@ def build_guide_page(guide):
 <section>
   <div class="container">
     <h2>More guides</h2>
-    <div class="town-list">{"".join(f'<a href="{g["slug"]}.html">{g["title"]}</a>' for g in GUIDES if g["slug"] != guide["slug"])}<a href="../index.html">Get a quote</a></div>
+    <div class="town-list">{"".join(f'<a href="{g["slug"]}.html">{g["title"]}</a>' for g in GUIDES if g["slug"] != guide["slug"])}<a href="../index.html#quote">Get a quote</a></div>
   </div>
 </section>
 {footer("../")}
