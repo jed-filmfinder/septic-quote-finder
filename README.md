@@ -1,5 +1,11 @@
 # UK Opportunity Finder
 
+**→ See [PLAN.md](PLAN.md) for the actual business built from this: a live
+septic tank emptying lead-gen site at
+https://jed-filmfinder.github.io/septic-quote-finder/, the monetization
+plan, and next steps.** Everything below is the research tool used to
+find that niche.
+
 Finds UK trade/town combos where search demand outweighs local supply —
 the same gap-hunting approach as the crane-hire-in-Laredo example, run
 over a list of trades and towns instead of one AI doing it in one shot.
