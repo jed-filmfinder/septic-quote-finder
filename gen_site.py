@@ -14,22 +14,32 @@ a fake/unmonitored number publicly listed would fail real callers.
 Add one (PLACEHOLDER_PHONE_*) once a real tracked number exists, then
 regenerate.
 
-The lead form's `action` is a placeholder until a real destination
-(Formspree, FormSubmit, Mailchimp) is wired up — see PLAN.md.
+Also generates robots.txt, sitemap.xml and llms.txt so both
+conventional search engines and AI answer engines (ChatGPT, Claude,
+Perplexity etc., which read robots.txt and increasingly llms.txt) can
+crawl and cite the site properly.
 """
 
 import os
 import shutil
+from datetime import date
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 BUSINESS_NAME = "Septic Quote Finder"
+SITE_DOMAIN_PLACEHOLDER = "https://jed-filmfinder.github.io/septic-quote-finder"  # update once a real domain is bought
+
 # Set to a real number once you have one (e.g. a VoIP/call-tracking number),
 # then flip SHOW_PHONE to True and regenerate.
 SHOW_PHONE = False
 PLACEHOLDER_PHONE_DISPLAY = "0800 XXX XXXX"
 PLACEHOLDER_PHONE_TEL = "tel:+448000000000"
-FORM_ACTION_PLACEHOLDER = "https://formspree.io/f/YOUR_FORM_ID"
+
+# FormSubmit.co needs no account signup — the first submission sends a
+# one-time confirmation link to this inbox, after which it forwards every
+# submission there automatically. Change this if the destination inbox changes.
+LEAD_EMAIL = "newhavenhotelcra@gmail.com"
+FORM_ACTION = f"https://formsubmit.co/{LEAD_EMAIL}"
 
 OUT_DIR = "docs"  # GitHub Pages serves straight from a /docs folder on main
 
@@ -53,6 +63,41 @@ TOWNS = [
     {"name": "Sleaford", "county": "Lincolnshire", "slug": "sleaford"},
 ]
 
+# ---------- hero illustration: a plain line-art cross-section of a ----------
+# septic tank, buried between a house and a soakaway, with an access hatch.
+# This is the one deliberate visual flourish — it's specific to the subject
+# and impossible to mistake for stock/template art.
+HERO_SVG = """<svg class="hero-diagram" viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a septic tank buried between a house and a soakaway drainage field">
+  <line x1="10" y1="150" x2="350" y2="150" stroke="#16231F" stroke-width="2"/>
+  <g stroke="#2B4A43" stroke-width="2">
+    <line x1="20" y1="150" x2="16" y2="142"/><line x1="32" y1="150" x2="28" y2="142"/>
+    <line x1="300" y1="150" x2="296" y2="142"/><line x1="312" y1="150" x2="308" y2="142"/>
+    <line x1="324" y1="150" x2="320" y2="142"/><line x1="336" y1="150" x2="332" y2="142"/>
+  </g>
+  <path d="M40 150 L40 100 L75 70 L110 100 L110 150 Z" fill="none" stroke="#16231F" stroke-width="2.5"/>
+  <rect x="55" y="115" width="18" height="35" fill="none" stroke="#16231F" stroke-width="2"/>
+  <path d="M110 110 L150 110 L150 160" fill="none" stroke="#2B4A43" stroke-width="2.5"/>
+  <rect x="150" y="160" width="95" height="55" rx="3" fill="none" stroke="#16231F" stroke-width="2.5"/>
+  <line x1="197" y1="160" x2="197" y2="215" stroke="#16231F" stroke-width="1.5"/>
+  <rect x="180" y="150" width="34" height="12" fill="#F2EFE4" stroke="#16231F" stroke-width="2"/>
+  <path d="M197 136 L197 154" stroke="#B9842A" stroke-width="3" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#B9842A"/>
+    </marker>
+  </defs>
+  <path d="M245 185 L280 185" fill="none" stroke="#2B4A43" stroke-width="2.5"/>
+  <circle cx="300" cy="185" r="4" fill="none" stroke="#93432C" stroke-width="1.8"/>
+  <circle cx="312" cy="178" r="3" fill="none" stroke="#93432C" stroke-width="1.8"/>
+  <circle cx="312" cy="193" r="3" fill="none" stroke="#93432C" stroke-width="1.8"/>
+  <circle cx="324" cy="185" r="3.5" fill="none" stroke="#93432C" stroke-width="1.8"/>
+</svg>"""
+
+ICON_SHIELD = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B4A43" stroke-width="2"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>'
+ICON_CLOCK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B4A43" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'
+ICON_TAG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B4A43" stroke-width="2"><path d="M3 11V5a2 2 0 012-2h6l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.3" fill="#2B4A43" stroke="none"/></svg>'
+ICON_CHECK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B4A43" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'
+
 HEAD = """<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -60,6 +105,13 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{description}">
+<link rel="canonical" href="{canonical}">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{canonical}">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="{css_path}styles.css">
 {schema}
 </head>
@@ -67,10 +119,10 @@ HEAD = """<!DOCTYPE html>
 """
 
 TOP_BAR = """
-<div class="callbar">
-  <div class="container">
-    <span>Free, no-obligation septic tank &amp; cesspit emptying quotes across East Anglia</span>
-    <a href="#quote">Get a quote</a>
+<div class="callbar" style="background:var(--ink);color:var(--paper-light);font-size:14px;padding:7px 0;">
+  <div class="container" style="display:flex;justify-content:space-between;">
+    <span>Free, no-obligation quotes &middot; East Anglia</span>
+    <a href="#quote" style="color:inherit;font-weight:600;text-decoration:none;">Get a quote &rarr;</a>
   </div>
 </div>
 """
@@ -78,14 +130,14 @@ TOP_BAR = """
 
 def header(root_prefix: str) -> str:
     phone_html = (
-        f'<a class="header-phone" href="{PLACEHOLDER_PHONE_TEL}">{PLACEHOLDER_PHONE_DISPLAY}</a>'
+        f'<a class="btn btn-ghost" href="{PLACEHOLDER_PHONE_TEL}">{PLACEHOLDER_PHONE_DISPLAY}</a>'
         if SHOW_PHONE else
-        '<a class="header-phone" href="#quote">Get a quote</a>'
+        '<a class="btn btn-ghost" href="#quote">Get a quote</a>'
     )
     return f"""
 <header class="site">
   <div class="container">
-    <a class="logo" href="{root_prefix}index.html">Septic <span>Quote Finder</span></a>
+    <a class="logo" href="{root_prefix}index.html">Septic Quote <em>Finder</em></a>
     {phone_html}
   </div>
 </header>
@@ -93,38 +145,46 @@ def header(root_prefix: str) -> str:
 
 
 def lead_form(context_label: str) -> str:
+    # HTML ids can't safely contain spaces/apostrophes (e.g. "King's Lynn"),
+    # so build a separate slug for element ids and keep context_label only
+    # for the human-readable hidden field values.
+    id_slug = "".join(c.lower() if c.isalnum() else "-" for c in context_label).strip("-")
     return f"""
 <div class="lead-form">
-  <h3>Get a fast quote</h3>
-  <form action="{FORM_ACTION_PLACEHOLDER}" method="POST">
-    <label for="name">Name</label>
-    <input id="name" name="name" type="text" required>
+  <h3>Get a quote</h3>
+  <p class="sub">Takes about a minute. No cost, no obligation.</p>
+  <form action="{FORM_ACTION}" method="POST">
+    <input type="hidden" name="_subject" value="New quote request: {context_label}">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <label for="name-{id_slug}">Name</label>
+    <input id="name-{id_slug}" name="name" type="text" required>
 
-    <label for="phone">Phone number</label>
-    <input id="phone" name="phone" type="tel" required>
+    <label for="phone-{id_slug}">Phone number</label>
+    <input id="phone-{id_slug}" name="phone" type="tel" required>
 
-    <label for="postcode">Postcode</label>
-    <input id="postcode" name="postcode" type="text" required>
+    <label for="postcode-{id_slug}">Postcode</label>
+    <input id="postcode-{id_slug}" name="postcode" type="text" required>
 
-    <label for="details">Tank size / what you need (optional)</label>
-    <textarea id="details" name="details" placeholder="e.g. 2-bed house, haven't had it emptied in 3 years"></textarea>
+    <label for="details-{id_slug}">Anything we should know? (optional)</label>
+    <textarea id="details-{id_slug}" name="details" placeholder="e.g. 2-bed house, tank hasn't been emptied in 3 years"></textarea>
 
     <input type="hidden" name="source_page" value="{context_label}">
-    <button type="submit">Request a callback</button>
+    <button type="submit">Send quote request</button>
   </form>
-  <p class="note">We'll pass your details to a licensed local contractor who'll call you back within one working day. No obligation.</p>
+  <p class="note">We pass your details to a licensed local contractor, who usually calls you back within a working day.</p>
 </div>
 """
 
 
 def footer() -> str:
-    phone_line = f"<p>Call {PLACEHOLDER_PHONE_DISPLAY} &middot; </p>" if SHOW_PHONE else ""
+    phone_line = f"<p>Call {PLACEHOLDER_PHONE_DISPLAY}</p>" if SHOW_PHONE else ""
     return f"""
 <footer>
   <div class="container">
-    <p><strong>{BUSINESS_NAME}</strong> — connecting homeowners with licensed, insured septic tank &amp; cesspit emptying contractors across Norfolk, Suffolk and Lincolnshire.</p>
+    <p><strong>{BUSINESS_NAME}</strong> helps homeowners and businesses off mains drainage across Norfolk, Suffolk and Lincolnshire find a licensed septic tank or cesspit emptying contractor. We don't carry out the work ourselves. Every enquiry goes to a vetted local contractor.</p>
     {phone_line}
-    <p>We don't carry out the work ourselves — we pass your enquiry to a vetted local contractor in your area.</p>
+    <p>Contact: <a href="mailto:{LEAD_EMAIL}">{LEAD_EMAIL}</a></p>
   </div>
 </footer>
 </body>
@@ -132,29 +192,54 @@ def footer() -> str:
 """
 
 
-def faq_block(town_name: str) -> str:
-    faqs = [
-        ("How often does a septic tank need emptying?",
-         f"Most homes around {town_name} need their septic tank emptied every 1-3 years, "
-         "depending on household size and tank capacity. If you're not sure when yours was "
-         "last done, the contractor we connect you with can check and advise."),
-        ("How much does septic tank emptying cost?",
-         "Price depends on tank size and access. Contractors in our network typically quote a "
-         "fixed price before starting work — no surprise call-out fees."),
-        ("How quickly can someone come out?",
-         f"Contractors covering {town_name} and the surrounding area can often visit within the "
-         "same week, sooner for urgent/overflowing tanks — ask when you get your quote."),
-        ("Are the contractors licensed?",
-         "We only pass enquiries to contractors who hold a valid waste carrier licence and "
-         "appropriate insurance. Ask to see their licence number if you'd like to check it yourself."),
+def faq_list(town_name: str):
+    return [
+        ("How often does a septic tank actually need emptying?",
+         f"Most households around {town_name} empty theirs every one to three years. It depends on "
+         "how many people live there and how big the tank is. A tank serving a holiday let or a "
+         "large family fills faster than one serving a couple. If you're not sure when yours was "
+         "last done, mention that when you request a quote and the contractor can advise."),
+        ("What does it cost?",
+         "It varies with tank size and how easy the tank is to access, but contractors in our network "
+         "quote a fixed price up front. You'll know the cost before anyone turns up, with no surprise "
+         "call-out charges added afterwards."),
+        ("How fast can someone actually come out?",
+         f"For a routine job covering {town_name} and nearby villages, most contractors can fit you in "
+         "within the week. If your tank is overflowing or backing up, say so when you get in touch, "
+         "as that usually gets prioritised."),
+        ("Are the contractors properly licensed?",
+         "We only pass enquiries to contractors who hold a current waste carrier licence and public "
+         "liability insurance. It's reasonable to ask to see the licence number when they call. A "
+         "legitimate contractor will have no issue showing it."),
     ]
-    html = "".join(
-        f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in faqs
+
+
+def faq_html(town_name: str) -> str:
+    return "".join(
+        f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in faq_list(town_name)
     )
-    return html
 
 
-def town_schema(town) -> str:
+def faq_schema(town_name: str) -> str:
+    items = ",\n".join(
+        f'''    {{
+      "@type": "Question",
+      "name": "{q}",
+      "acceptedAnswer": {{"@type": "Answer", "text": "{a}"}}
+    }}''' for q, a in faq_list(town_name)
+    )
+    return f"""<script type="application/ld+json">
+{{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+{items}
+  ]
+}}
+</script>"""
+
+
+def service_schema(town) -> str:
     return f"""<script type="application/ld+json">
 {{
   "@context": "https://schema.org",
@@ -162,9 +247,45 @@ def town_schema(town) -> str:
   "name": "{BUSINESS_NAME}",
   "areaServed": "{town['name']}, {town['county']}",
   "serviceType": "Septic tank and cesspit emptying referral service",
-  "description": "Connects homeowners in {town['name']}, {town['county']} with licensed local septic tank and cesspit emptying contractors."
+  "description": "Connects homeowners in {town['name']}, {town['county']} with licensed local septic tank and cesspit emptying contractors.",
+  "email": "{LEAD_EMAIL}"
 }}
 </script>"""
+
+
+PROCESS_STEPS = [
+    ("Tell us what's going on", "A minute on the form: your postcode and roughly what you need."),
+    ("We find who covers your area", "We match you with a licensed contractor already working near you."),
+    ("They call you with a price", "A fixed quote before any work starts, with no obligation to book."),
+]
+
+
+def process_steps_html() -> str:
+    steps_html = "".join(
+        f'<div class="step"><div class="step-label">{label}</div><p>{desc}</p></div>'
+        for label, desc in PROCESS_STEPS
+    )
+    return f'<div class="steps">{steps_html}</div>'
+
+
+REASONS = [
+    (ICON_SHIELD, "Licensed contractors only",
+     "Every contractor we pass work to holds a current waste carrier licence and insurance. Checkable, not just claimed."),
+    (ICON_CLOCK, "Usually a callback within a day",
+     "Most enquiries get a response the same or next working day, not a week of silence."),
+    (ICON_TAG, "Fixed price, told upfront",
+     "You hear the price before anyone drives out, with no surprise add-ons once they're on site."),
+    (ICON_CHECK, "No cost, no obligation",
+     "Getting a quote is free, and there's no pressure to book if the price or timing isn't right."),
+]
+
+
+def reasons_html() -> str:
+    items = "".join(
+        f'<div class="reason">{icon}<div><h3>{title}</h3><p>{desc}</p></div></div>'
+        for icon, title, desc in REASONS
+    )
+    return f'<div class="reasons">{items}</div>'
 
 
 def build_index():
@@ -176,38 +297,44 @@ def build_index():
 {header("")}
 <section class="hero">
   <div class="container">
-    <h1>Find a licensed septic tank &amp; cesspit emptying contractor near you</h1>
-    <p class="lead">We connect homeowners and businesses off mains sewage with vetted, licensed local contractors across Norfolk, Suffolk and Lincolnshire — free, no-obligation quotes.</p>
-    <div class="hero-cta">
+    <div>
+      <h1>Find a septic tank contractor who'll actually turn up</h1>
+      <p class="lead">If your place isn't on mains drainage, we'll put you in touch with a licensed, insured contractor covering your part of Norfolk, Suffolk or Lincolnshire. Free, no obligation.</p>
       <a class="btn btn-primary" href="#quote">Get a free quote</a>
     </div>
+    {HERO_SVG}
   </div>
 </section>
 
-<section class="alt">
+<section class="band">
   <div class="container">
-    <h2>Areas we cover</h2>
-    <p class="section-intro">Dedicated local pages for each town — pick yours for area-specific info, or just request a quote below.</p>
-    <div class="town-pill-list">{town_links}</div>
+    <h2>How it works</h2>
+    <p class="section-intro">Three steps, nothing to sign, nothing to pay until you've agreed a price.</p>
+    {process_steps_html()}
   </div>
 </section>
 
 <section>
   <div class="container">
-    <h2>Why use Septic Quote Finder</h2>
-    <div class="grid-3">
-      <div class="card"><h3>Licensed contractors only</h3><p>We only pass enquiries to contractors holding a valid waste carrier licence and insurance.</p></div>
-      <div class="card"><h3>Fast response</h3><p>Most enquiries get a callback within one working day.</p></div>
-      <div class="card"><h3>Free, no obligation</h3><p>Getting a quote costs nothing and there's no pressure to book.</p></div>
-    </div>
+    <h2>Areas we cover</h2>
+    <p class="section-intro">A dedicated page for each town, or just request a quote below and we'll sort out who covers you.</p>
+    <div class="town-list">{town_links}</div>
   </div>
 </section>
 
-<section class="alt" id="quote">
+<section class="band">
+  <div class="container">
+    <h2>Why people use us instead of searching themselves</h2>
+    <p class="section-intro">Ringing round half a dozen numbers and getting no answer is the usual alternative. This is the quicker way.</p>
+    {reasons_html()}
+  </div>
+</section>
+
+<section id="quote">
   <div class="container split">
     <div>
-      <h2>Not sure if you need emptying?</h2>
-      <p>If you've noticed slow drains, odours near the tank, or it's been more than 2 years since your last service, it's worth a quick check. Tell us a little about your setup and we'll pass it to a contractor near you.</p>
+      <h2>Not sure if you even need emptying yet?</h2>
+      <p>Slow drains, a bad smell near the tank, or it's simply been a couple of years since anyone looked at it. Any of those is worth getting checked. Tell us roughly what's going on and we'll pass it to a contractor who covers your area.</p>
     </div>
     {lead_form("homepage")}
   </div>
@@ -215,8 +342,9 @@ def build_index():
 {footer()}
 """
     html = HEAD.format(
-        title=f"{BUSINESS_NAME} — Septic Tank Emptying Quotes, Norfolk, Suffolk & Lincolnshire",
-        description="Free quotes from licensed septic tank and cesspit emptying contractors across Norfolk, Suffolk and Lincolnshire.",
+        title=f"{BUSINESS_NAME}: Septic Tank Emptying Quotes, Norfolk, Suffolk &amp; Lincolnshire",
+        description="Get matched with a licensed septic tank and cesspit emptying contractor across Norfolk, Suffolk and Lincolnshire. Free quotes, no obligation.",
+        canonical=f"{SITE_DOMAIN_PLACEHOLDER}/",
         css_path="",
         schema="",
     ) + body
@@ -233,23 +361,24 @@ def build_town_page(town):
 {header("../")}
 <section class="hero">
   <div class="container">
-    <h1>Septic Tank Emptying Quotes in {town['name']}, {town['county']}</h1>
-    <p class="lead">Free, no-obligation quotes from licensed, insured local contractors covering {town['name']} and the surrounding area.</p>
-    <div class="hero-cta">
+    <div>
+      <h1>Septic tank emptying in {town['name']}, {town['county']}</h1>
+      <p class="lead">Free, no-obligation quotes from a licensed, insured contractor already covering {town['name']} and the villages around it.</p>
       <a class="btn btn-primary" href="#quote">Get a free quote</a>
     </div>
+    {HERO_SVG}
   </div>
 </section>
 
-<section class="alt">
+<section class="band">
   <div class="container split">
     <div>
-      <h2>Septic tank emptying, {town['name']}</h2>
-      <p>If you live in or near {town['name']} and your property isn't connected to mains sewage,
-      we'll connect you with a licensed local contractor for septic tank or cesspit emptying,
-      covering {town['county']} and the surrounding villages.</p>
-      <h2>Frequently asked</h2>
-      {faq_block(town['name'])}
+      <h2>If you're off mains drainage near {town['name']}</h2>
+      <p>Plenty of properties around {town['name']} and the wider {town['county']} countryside rely on a
+      septic tank or cesspit rather than mains sewage. When it's due, we connect you with a contractor
+      already working in the area, rather than you ringing round cold.</p>
+      <h2>Questions people usually ask</h2>
+      {faq_html(town['name'])}
     </div>
     {lead_form(town['name'])}
   </div>
@@ -257,21 +386,84 @@ def build_town_page(town):
 
 <section>
   <div class="container">
-    <h2>Also serving nearby</h2>
-    <div class="town-pill-list">{other_links}<a href="../index.html">See all areas</a></div>
+    <h2>Nearby areas</h2>
+    <div class="town-list">{other_links}<a href="../index.html">See all areas</a></div>
   </div>
 </section>
 {footer()}
 """
     html = HEAD.format(
-        title=f"Septic Tank Emptying Quotes {town['name']} | {BUSINESS_NAME}",
-        description=f"Free septic tank and cesspit emptying quotes in {town['name']}, {town['county']}. "
-                     f"Licensed, insured local contractors.",
+        title=f"Septic Tank Emptying Quotes in {town['name']} | {BUSINESS_NAME}",
+        description=f"Free septic tank and cesspit emptying quotes in {town['name']}, {town['county']} "
+                     f"from licensed, insured local contractors.",
+        canonical=f"{SITE_DOMAIN_PLACEHOLDER}/towns/{town['slug']}.html",
         css_path="../",
-        schema=town_schema(town),
+        schema=service_schema(town) + "\n" + faq_schema(town["name"]),
     ) + body
     with open(os.path.join(OUT_DIR, "towns", f"{town['slug']}.html"), "w") as f:
         f.write(html)
+
+
+def build_seo_files():
+    urls = [f"{SITE_DOMAIN_PLACEHOLDER}/"] + [
+        f"{SITE_DOMAIN_PLACEHOLDER}/towns/{t['slug']}.html" for t in TOWNS
+    ]
+    today = date.today().isoformat()
+    sitemap_entries = "\n".join(
+        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in urls
+    )
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{sitemap_entries}\n"
+        "</urlset>\n"
+    )
+    with open(os.path.join(OUT_DIR, "sitemap.xml"), "w") as f:
+        f.write(sitemap)
+
+    # Allow conventional search crawlers and AI-answer-engine crawlers
+    # (GPTBot/ChatGPT, Google-Extended/Gemini, ClaudeBot/Claude, PerplexityBot)
+    # explicitly, so the site is eligible to be cited in AI search answers,
+    # not just ranked in classic search results.
+    robots = f"""User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: {SITE_DOMAIN_PLACEHOLDER}/sitemap.xml
+"""
+    with open(os.path.join(OUT_DIR, "robots.txt"), "w") as f:
+        f.write(robots)
+
+    # llms.txt is an emerging, not-yet-universal convention some AI crawlers
+    # read for a concise, structured summary of a site's purpose and pages —
+    # cheap to add, no downside if a given crawler ignores it.
+    llms_lines = [f"# {BUSINESS_NAME}", "",
+                  "Free referral service matching homeowners and businesses off mains drainage in "
+                  "Norfolk, Suffolk and Lincolnshire with licensed, insured septic tank and cesspit "
+                  "emptying contractors. Does not carry out the work itself.", "",
+                  "## Pages"]
+    llms_lines.append(f"- [Home]({SITE_DOMAIN_PLACEHOLDER}/): overview, coverage area, quote request form")
+    for t in TOWNS:
+        llms_lines.append(
+            f"- [{t['name']}, {t['county']}]({SITE_DOMAIN_PLACEHOLDER}/towns/{t['slug']}.html): "
+            f"septic tank emptying quotes for {t['name']} and surrounding villages"
+        )
+    with open(os.path.join(OUT_DIR, "llms.txt"), "w") as f:
+        f.write("\n".join(llms_lines) + "\n")
 
 
 def main():
@@ -281,7 +473,9 @@ def main():
     build_index()
     for town in TOWNS:
         build_town_page(town)
-    print(f"Built index.html + styles.css + {len(TOWNS)} town pages in {OUT_DIR}/")
+    build_seo_files()
+    print(f"Built index.html + styles.css + {len(TOWNS)} town pages + "
+          f"robots.txt/sitemap.xml/llms.txt in {OUT_DIR}/")
 
 
 if __name__ == "__main__":

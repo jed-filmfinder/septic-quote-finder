@@ -1,0 +1,19 @@
+# Septic Quote Finder
+
+Free referral service matching homeowners and businesses off mains drainage in Norfolk, Suffolk and Lincolnshire with licensed, insured septic tank and cesspit emptying contractors. Does not carry out the work itself.
+
+## Pages
+- [Home](https://jed-filmfinder.github.io/septic-quote-finder/): overview, coverage area, quote request form
+- [King's Lynn, Norfolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/kings-lynn.html): septic tank emptying quotes for King's Lynn and surrounding villages
+- [Downham Market, Norfolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/downham-market.html): septic tank emptying quotes for Downham Market and surrounding villages
+- [Swaffham, Norfolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/swaffham.html): septic tank emptying quotes for Swaffham and surrounding villages
+- [Fakenham, Norfolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/fakenham.html): septic tank emptying quotes for Fakenham and surrounding villages
+- [Diss, Norfolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/diss.html): septic tank emptying quotes for Diss and surrounding villages
+- [Thetford, Norfolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/thetford.html): septic tank emptying quotes for Thetford and surrounding villages
+- [Wymondham, Norfolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/wymondham.html): septic tank emptying quotes for Wymondham and surrounding villages
+- [Bungay, Suffolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/bungay.html): septic tank emptying quotes for Bungay and surrounding villages
+- [Halesworth, Suffolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/halesworth.html): septic tank emptying quotes for Halesworth and surrounding villages
+- [Beccles, Suffolk](https://jed-filmfinder.github.io/septic-quote-finder/towns/beccles.html): septic tank emptying quotes for Beccles and surrounding villages
+- [Spalding, Lincolnshire](https://jed-filmfinder.github.io/septic-quote-finder/towns/spalding.html): septic tank emptying quotes for Spalding and surrounding villages
+- [Holbeach, Lincolnshire](https://jed-filmfinder.github.io/septic-quote-finder/towns/holbeach.html): septic tank emptying quotes for Holbeach and surrounding villages
+- [Sleaford, Lincolnshire](https://jed-filmfinder.github.io/septic-quote-finder/towns/sleaford.html): septic tank emptying quotes for Sleaford and surrounding villages
