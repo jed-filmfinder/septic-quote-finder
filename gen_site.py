@@ -31,6 +31,10 @@ BUSINESS_NAME = "Septic Quote Finder"
 SITE_DOMAIN_PLACEHOLDER = "https://septicquotefinder.co.uk"
 CUSTOM_DOMAIN = "septicquotefinder.co.uk"  # written to docs/CNAME for GitHub Pages
 
+# Google Analytics 4 property created 2026-12-25 under the site owner's
+# existing Google account (not a new account) so traffic is actually visible.
+GA4_MEASUREMENT_ID = "G-ZK1JL1C2T9"
+
 # Set to a real number once you have one (e.g. a VoIP/call-tracking number),
 # then flip SHOW_PHONE to True and regenerate.
 SHOW_PHONE = False
@@ -115,10 +119,17 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:url" content="{canonical}">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="{css_path}styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=GA4_ID"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', 'GA4_ID');
+</script>
 {schema}
 </head>
 <body>
-"""
+""".replace("GA4_ID", GA4_MEASUREMENT_ID)
 
 TOP_BAR = """
 <div class="callbar" style="background:var(--ink);color:var(--paper-light);font-size:14px;padding:7px 0;">
